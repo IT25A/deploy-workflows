@@ -269,7 +269,7 @@ Trust these headers **only** if the app is restricted to course members. On a pu
 | Storage | About 1 GB per app (volumes and files the app writes), 512 MB per preview. The maintainers get a warning when it is exceeded; nothing is deleted. Large files such as videos do not belong here |
 | Databases | Files such as SQLite need `volumes` in `app.it25a.yml`; database servers such as `postgres` need a `compose.it25a.yml` (approved images only); the data lives in volumes on the server |
 
-The volumes of production apps are **backed up every night**. The last 7 days, 4 weeks and 6 months are kept. Previews are not backed up. A maintainer can restore a backup. The app is stopped for a few seconds during the backup, at night. Backups protect against accidents; still keep your own copy of data that you cannot recreate.
+The volumes of production apps are **backed up every night**. The last 7 days, 4 weeks and 6 months are kept. Previews are not backed up. A maintainer can restore a backup. The app is stopped for a few seconds during the backup, at night. A backup contains only the **data** (the volumes), not your secrets: they stay in the GitHub secrets of your repository. So do not change or delete the secret of a database password after the first deployment, because the database keeps the old one and a restored backup would no longer match the app. Backups protect against accidents; still keep your own copy of data that you cannot recreate.
 Apps are for course projects. Do not store personal data of third parties.
 
 ## Checklist
