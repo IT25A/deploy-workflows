@@ -216,7 +216,7 @@ Open the address. The first start can take a few seconds.
 - **Update the live site:** merge to `main`. A failed update never breaks the running version; the previous one keeps running.
 - **Try changes safely:** create a branch and a pull request. Within a few minutes the pull request shows a *View deployment* button with the preview address. Only course members can open previews unless you set `preview_access` to `public`. Close or merge the pull request and the preview disappears.
 - **Pull requests from forks** are skipped on purpose (GitHub gives them no secrets). Work on branches of the repository itself.
-- **Change the title, description, previews or who may open the app:** use the form [*Change an app*](https://github.com/IT25A/apps-registry/issues/new/choose) in `apps-registry`. A maintainer approves it. To change the address (the alias), ask a maintainer.
+- **Change the title, description, previews or who may open the app:** use the form [*Change an app*](https://github.com/IT25A/apps-registry/issues/new/choose) in `apps-registry`. A maintainer approves it. To change the address (the alias), ask a maintainer; your data moves with the app.
 - **Take the app offline:** use the form [*Remove an app*](https://github.com/IT25A/apps-registry/issues/new/choose) in `apps-registry`, see [Take your app offline](#take-your-app-offline).
 
 ## Something went wrong
@@ -244,7 +244,7 @@ A failed **first** deployment leaves nothing behind, so you can simply fix and p
 ## Take your app offline
 
 - **Previews** disappear by themselves when the pull request is closed or merged, or after 14 days.
-- **The production app** stays online until a maintainer takes it down. Use the form [*Remove an app*](https://github.com/IT25A/apps-registry/issues/new/choose) in `apps-registry`. The maintainer asks in the issue whether your data (database, uploaded files) may be deleted: taking an app down **deletes its volumes**, so export what you want to keep first.
+- **The production app** stays online until a maintainer takes it down. Use the form [*Remove an app*](https://github.com/IT25A/apps-registry/issues/new/choose) in `apps-registry`. The maintainer asks in the issue whether your data (database, uploaded files) may be deleted: taking an app down **deletes its volumes**. A last backup is kept for 90 days, so ask a maintainer if you need the data back later. Export what you want to keep anyway.
 - When the app is down, the pull request that removes the entry from `apps-registry` is created for you. You do not need to open one.
 - Then delete `.github/workflows/deploy.yml` (or the repository) so no new deployments are tried, and delete the container packages on GitHub (the organization's *Packages* page) if you do not need them.
 
@@ -266,9 +266,10 @@ Trust these headers **only** if the app is restricted to course members. On a pu
 | Resources per container | 512 MB memory, 0.5 CPU, 256 processes |
 | Services per app | 10 |
 | Previews per app | 3 open at the same time, 14 days lifetime |
+| Storage | About 1 GB per app (volumes and files the app writes), 512 MB per preview. The maintainers get a warning when it is exceeded; nothing is deleted. Large files such as videos do not belong here |
 | Databases | Files such as SQLite need `volumes` in `app.it25a.yml`; database servers such as `postgres` need a `compose.it25a.yml` (approved images only); the data lives in volumes on the server |
 
-There are **no database backups yet**. Keep your own copy of data that you cannot recreate.
+The volumes of production apps are **backed up every night**. The last 7 days, 4 weeks and 6 months are kept. Previews are not backed up. A maintainer can restore a backup. The app is stopped for a few seconds during the backup, at night. Backups protect against accidents; still keep your own copy of data that you cannot recreate.
 Apps are for course projects. Do not store personal data of third parties.
 
 ## Checklist
