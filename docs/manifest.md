@@ -50,6 +50,7 @@ In mode C, `build` may be omitted if the service is defined in the Compose file.
 
 - Per host, at most one service without `path` is allowed (it accepts all remaining requests). Paths must be unique.
 - The alias comes from the registry (`apps-registry`), not from the manifest.
+- **With a [custom domain](custom-domains.md), every service with a `route` must use `host: "@"`**; serve additional services below a path (`host: "@", path: /api`). Then `@` is the custom domain (`https://x-poll.de`, `https://x-poll.de/api`) as soon as it is active, and the previews use the preview address of the domain (`https://pr4.x-poll.de`).
 - Apps restricted to course members receive the headers `It25a-User` (username of the university account, not the GitHub username) and `It25a-Name` (first and last name of the university account, URL-encoded) on every request, so they need no login of their own. Trust them only in apps that are set to `course`.
 - Production apps and previews are reachable by course members only by default (`production_access`, `preview_access`). **We encourage you to set `production_access` to `public` once the app is finished**, so that more people can benefit from it.
 
@@ -95,6 +96,8 @@ In `environment` and `build.args` you can have values filled in:
 | `{{ alias }}` | `myapp` |
 
 `url` and `host` need a service with `route`. The values are known before the build, so you can pass them to a frontend as a build argument (for example `PUBLIC_API_URL`).
+
+With a [custom domain](custom-domains.md) the placeholders give the custom address as soon as the domain is active. An image that was built before keeps the old address in its build arguments: re-run the deploy workflow once (*Actions*, last run, *Re-run all jobs*). Placeholders in `environment` are updated automatically.
 
 ## Variables in the Compose file (mode C)
 

@@ -123,6 +123,7 @@ Then open `http://localhost:3000`. If you do not have Docker, skip this: the pul
 | The app cannot write a file: `EACCES`, `Permission denied`, `SQLITE_CANTOPEN`, the container is "unhealthy" | The container runs as the unprivileged user `node`, who may only write to folders that belong to `node`. Create the folder in the Dockerfile **before** `USER node` (`RUN mkdir -p /data && chown node:node /data`) and attach a volume at that path (`volumes: ["data:/data"]` in `app.it25a.yml`). See [`react-express-sqlite`](../examples/react-express-sqlite/README.md). |
 | The container stops with `Operation not permitted` | The platform removes all special Linux privileges from your container (for example to listen on a port below 1024 or to switch the user). Listen on a port above 1024, or set `cap_drop: []` for the service in your `compose.it25a.yml`. |
 | Build fails at `mkdir` with "Permission denied" | The line stands **after** `USER node`. From there on every command runs as `node`. Move it above `USER node`. |
+| Running requests are cut off when the app is updated | The platform stops the old container with a stop signal (`SIGTERM`) and waits 20 seconds. The app must receive it. If `CMD` starts the app through a shell (`CMD ["sh", "-c", "migrate && node build"]`), put `exec` in front of the last command (`... && exec node build`). Otherwise use the form `CMD ["node", "build"]` without a shell. SvelteKit with `adapter-node` finishes running requests by itself; set `ENV SHUTDOWN_TIMEOUT=15` so that it is done within the 20 seconds. An Express app needs `process.on("SIGTERM", () => server.close(() => process.exit(0)))`, where `server` is the result of `app.listen(...)`. |
 | The app needs a `.env` file | Files like `.env` are not part of the build. Read the values from environment variables and use secrets (step 5). |
 | SvelteKit: the build fails because variables from `src/env.ts` are missing | SvelteKit 3 checks the variables when it builds. Commit a `.env.example` with harmless dummy values and let the Dockerfile copy it for the build, as in the [SvelteKit examples](../examples/sveltekit-sqlite/README.md). |
 
@@ -230,6 +231,7 @@ Every message appears in the log of the **Deploy** job (Actions tab, click the r
 | `Only public repositories` | The repository is private | Make it public |
 | `denied` / `unauthorized` while pulling | The image is still private | Step 6, point 3 |
 | `Preview environments are disabled` | `previews` is `false` in the registry | Change it there, or merge to `main` |
+| `every service with a route must use host '@'` | The app has a custom domain, but a service uses another host | Use `host: "@"` and a `path` for that service, see [`custom-domains.md`](custom-domains.md) |
 | An error in **Plan** about `app.it25a.yml` or the Compose file | Something in your configuration is not allowed | Read the message; it names the line. Fix the file and push again |
 | `unhealthy`, or `Restarting` in the container list | The app does not start, or it does not answer the route that the `HEALTHCHECK` of the Dockerfile asks (for example `/health`) | Read the log lines **below** the message: those that start with the service name (for example `api-1  \|`) are the output of your container and show the real error. If the app only lacks the route, add it (see the example's README) or remove the `HEALTHCHECK` lines. The old version keeps running meanwhile |
 | `Skip setting environment url as environment 'preview' may contain secret` (in *Complete job*), or `***` inside an address | One of your GitHub secrets has a value that is part of the address, for example the alias | Do not store that value as a secret (see step 5), or choose another value, and push again |
@@ -240,6 +242,10 @@ If you use VS Code with the YAML extension by Red Hat, add this line at the top 
 `# yaml-language-server: $schema=https://raw.githubusercontent.com/IT25A/deploy-workflows/main/schema/it25a.schema.json`
 
 A failed **first** deployment leaves nothing behind, so you can simply fix and push again.
+
+## Your own domain (optional)
+
+If your team owns a domain, the app can run there (`https://x-poll.de` instead of `https://x-poll.apps.it25a.de`). It takes one form in the registry and a few DNS records at your domain provider. The platform does the rest, including the certificate. Requirements (the app must be public) and every step: [`custom-domains.md`](custom-domains.md).
 
 ## Take your app offline
 
@@ -286,5 +292,6 @@ Apps are for course projects. Do not store personal data of third parties.
 
 - [`templates/`](../templates/): Dockerfiles for common frameworks
 - [`manifest.md`](manifest.md): all fields of `app.it25a.yml`, routing, placeholders, Compose variables
+- [`custom-domains.md`](custom-domains.md): run the app on your own domain
 - [`examples/`](../examples/README.md): complete projects (React, React and Express, with PostgreSQL, SvelteKit with SQLite or PostgreSQL and login, C++)
 - [`apps-registry`](https://github.com/IT25A/apps-registry): registry fields and rules

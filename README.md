@@ -13,6 +13,8 @@ New here? Read the step-by-step guide: [`docs/getting-started.md`](docs/getting-
 4. Create the secrets that your `app.it25a.yml` declares (repository secrets).
 5. Push to `main`. The workflow validates the manifest, builds the images, deploys and prints the URL.
 
+Want the app on your own domain (for example `x-poll.de`)? See [`docs/custom-domains.md`](docs/custom-domains.md).
+
 Open pull requests are deployed as `https://<alias>-pr<number>.apps.it25a.de` (course members only, unless the registry says otherwise)
 and are removed when the pull request is closed, or after 14 days.
 
