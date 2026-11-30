@@ -39,7 +39,7 @@ The comment of the bot lists the records with your values. This is what they mea
 Rules that avoid the most common mistakes:
 
 - **No proxy.** At Cloudflare the cloud next to the record must be **grey** (*DNS only*), not orange. The platform must see its own certificate.
-- **No `AAAA` records** (IPv6) for these names. The platform has no IPv6 address.
+- **Do not create `AAAA` records (IPv6) yourself.** If your provider creates them on its own (e.g. Cloudflare when it flattens a `CNAME` at the bare domain), that is fine, as long as they are the IPv6 addresses of `apps.it25a.de`. Any other `AAAA` record is refused, because visitors on IPv6 would end up on a different server.
 - A `CNAME` is not allowed at the bare domain (`x-poll.de`) at most providers, and it clashes with e-mail records (`MX`). Use the `A` record there, or the `ALIAS`/`ANAME`/flattened `CNAME` of your provider if it has one.
 - Your other records (`MX`, `TXT`, …) are not touched. E-mail on the same domain keeps working.
 - The values are not secret. The `_acme-challenge` record only hands the certificate challenge for this one name to the platform; it gives no access to anything else.
@@ -84,7 +84,7 @@ Things to know:
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | The bot says a record is missing or wrong | Typo, wrong name, or the record is not saved yet | Compare the name and value with the comment. Some providers want only the part before the domain (`_acme-challenge`, not `_acme-challenge.x-poll.de`, and they add the domain themselves). Then press **Check now** or write `/recheck` |
-| `pending` for a long time, records look right | A proxy is on (orange cloud), or an `AAAA` record exists | Switch the proxy off, delete the `AAAA`, press **Check now** |
+| `pending` for a long time, records look right | A proxy is on (orange cloud), or an `AAAA` record points somewhere else | Switch the proxy off, delete the foreign `AAAA`, press **Check now** |
 | `pending` although `_acme-challenge` is right | Waiting for the certificate | Usually minutes. Press **Check now** after a while; if it takes more than an hour, ask a maintainer |
 | `degraded` | A record was changed or deleted, or the provider is down | Look at the label for the reason, restore the record, press **Check now** |
 | The domain opens but shows an old address inside the app | Build argument with the old address | Re-run the deploy workflow (see above) |
@@ -97,7 +97,7 @@ Check the records yourself:
 ```bash
 dig +short CNAME _acme-challenge.x-poll.de
 dig +short A x-poll.de
-dig +short AAAA x-poll.de      # must print nothing
+dig +short AAAA x-poll.de      # nothing, or the same IPv6 address as: dig +short AAAA apps.it25a.de
 ```
 
 (Windows: `nslookup -type=CNAME _acme-challenge.x-poll.de`.)
