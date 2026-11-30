@@ -12,9 +12,9 @@ The old address keeps working and redirects to the new one. You do not need a se
 
 ## Before you start
 
-- The app is registered and **public** (*Who may open the app* = *Everyone*). Course-only apps cannot use a custom domain, because the course login does not work on foreign domains.
+- The app is registered. It can be public (*Who may open the app* = *Everyone*) or for course members only: the sign-in works on your domain too, see [Course members only](#course-members-only-on-your-domain).
 - You can change the DNS records of the domain (log in at your provider, for example Cloudflare, IONOS or Namecheap).
-- For previews on your domain: previews are on and *Who may open the previews* is *Everyone* as well.
+- For previews on your domain: previews are switched on. They follow their own setting (*Who may open the previews*).
 - **Every service with a `route` in `app.it25a.yml` must use `host: "@"`.** Additional services (an API, for example) go below a path (`path: /api`). A service with another host (`host: api`) is refused with the message *This app has a custom domain, so every service with a route must use host '@'*. This applies from the moment the domain is registered, so change the manifest first. Details: [`manifest.md`](manifest.md#reachability).
 
 ## Step by step
@@ -63,6 +63,21 @@ You see the state in the [app directory](https://apps.it25a.de) **only while it 
 - **Re-run the workflow once if you use `{{ url.x }}` or `{{ host.x }}` in `build.args`.** Build arguments are baked into the image, so a frontend that was built with the old address keeps it. Until you re-run the workflow, such a frontend can fail to reach its backend (for example with CORS errors). Open the *Actions* tab of your repository, the last run of the deploy workflow, and choose **Re-run all jobs**. It builds the images again with the new address. Placeholders in `environment` need nothing. The simplest way to avoid all of this: let the frontend call the API with a relative address (`/api/...`) instead of a full URL.
 - **Sign-in with the course identity provider (OIDC):** the platform accepts the addresses of your custom domain for production and previews automatically. Keep the registered redirect address (for example `https://x-poll.apps.it25a.de/auth/callback`); the path must stay the same.
 - **Mail, other subdomains, the rest of the domain** are yours. With the default settings a claim for a bare domain such as `x-poll.de` also covers its subdomains, so no other app can register `blog.x-poll.de` on the platform. A claim for a subdomain (`myapp.example.org`) leaves the rest of the domain alone.
+
+## Course members only on your domain
+
+If the app (or its previews) is set to *Course members only*, visitors sign in as usual. On your domain this works in a slightly different way, which you do not have to do anything for:
+
+1. A visitor opens your address and is sent to the sign-in at `apps.it25a.de` (the first time only).
+2. After the sign-in the platform sends the visitor back to your domain with a one-time code. Your domain then receives its own session cookie `it25a_custom`.
+3. Your app gets the same two headers as always (`It25a-User`, `It25a-Name`).
+
+Things to know:
+
+- The cookie is valid for your whole domain, including `www` and the previews, so one sign-in covers all of them. Other websites that run on subdomains of the same domain can see the cookie as well. It contains only a random number, and it works only for your domain.
+- Signing out at `apps.it25a.de` ends the session on your domain too. A session lasts 8 hours, like on the platform.
+- The path `/_it25a/` is reserved on your domain. Your app must not use it.
+- Public apps and public previews do not need any of this.
 
 ## Something is not working
 

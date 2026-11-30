@@ -245,7 +245,7 @@ A failed **first** deployment leaves nothing behind, so you can simply fix and p
 
 ## Your own domain (optional)
 
-If your team owns a domain, the app can run there (`https://x-poll.de` instead of `https://x-poll.apps.it25a.de`). It takes one form in the registry and a few DNS records at your domain provider. The platform does the rest, including the certificate. Requirements (the app must be public) and every step: [`custom-domains.md`](custom-domains.md).
+If your team owns a domain, the app can run there (`https://x-poll.de` instead of `https://x-poll.apps.it25a.de`). It takes one form in the registry and a few DNS records at your domain provider. The platform does the rest, including the certificate. Requirements and every step: [`custom-domains.md`](custom-domains.md).
 
 ## Take your app offline
 
